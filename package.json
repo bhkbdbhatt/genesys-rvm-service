@@ -10,7 +10,7 @@
     },
     "dependencies": {
         "@rtuin/mcp-mermaid-validator": "^0.7.0",
-        "axios": ">=1.22.0",
+        "axios": ">=1.23.0",
         "dotenv": "^16.4.0",
         "express": "^4.19.0"
     },
