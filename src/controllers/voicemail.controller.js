@@ -4,22 +4,33 @@ const logger = require('../utils/logger');
 async function handleVoicemailDrop(req, res) {
     const { phoneNumber, messageText, audioUrl, timestamp, callerId } = req.body;
 
-    // 1. Validation
-    if (!phoneNumber) {
-        return res.status(400).json({
-            status: 'FAILED',
-            reason: 'INVALID_NUMBER',
-            detail: 'phoneNumber parameter is required'
-        });
+    // 1. Validation with schema-style allowlist
+    const errors = [];
+
+    // phoneNumber: must be a string containing at least digits after stripping
+    if (!phoneNumber || typeof phoneNumber !== 'string') {
+        errors.push({ field: 'phoneNumber', reason: 'REQUIRED', detail: 'phoneNumber parameter is required and must be a string' });
+    } else {
+        const stripped = phoneNumber.replace(/[^\d+]/g, '');
+        if (stripped.length < 8) {
+            errors.push({ field: 'phoneNumber', reason: 'INVALID_FORMAT', detail: 'phoneNumber must contain at least 8 digits after stripping non-digit characters' });
+        }
     }
 
     if (!messageText && !audioUrl) {
-        return res.status(400).json({
+        errors.push({ field: 'messageTextOrAudioUrl', reason: 'MISSING', detail: 'Either messageText or audioUrl must be provided' });
+    }
+
+    if (errors.length > 0) {
+        return res.status(422).json({
             status: 'FAILED',
-            reason: 'INVALID_PAYLOAD',
-            detail: 'Either messageText or audioUrl must be provided'
+            reason: 'VALIDATION_ERROR',
+            detail: 'Validation errors',
+            errors
         });
     }
+
+    // ... rest of function
 
     // 2. Schedule Handling
     if (timestamp) {

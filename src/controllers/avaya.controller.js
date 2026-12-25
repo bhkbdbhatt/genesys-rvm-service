@@ -48,7 +48,7 @@ async function handleAvayaWebhook(req, res) {
         logger.error('Error processing Avaya event', { error: err.message });
         return res.status(500).json({
             avayaResult: 'ERROR',
-            detail: err.message
+            detail: 'Internal server error'
         });
     }
 }

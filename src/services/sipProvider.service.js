@@ -6,7 +6,9 @@ const logger = require('../utils/logger');
  * Triggers direct-to-voicemail drop via Telnyx Call Control API
  */
 async function sendRinglessVoicemail({ phoneNumber, messageText, audioUrl, callerId }) {
+    // Strip non-digit characters for formatting, but log only masked version
     const formattedPhone = phoneNumber.replace(/[^\d+]/g, '');
+    const maskedPhone = formattedPhone.replace(/(\d{3})\d{4}(\d+)/, '$1****$2'); // mask for logging
     const fromNumber = callerId || config.defaultFromNumber;
 
     // Telnyx Direct-to-Voicemail URI routing parameter
@@ -30,7 +32,7 @@ async function sendRinglessVoicemail({ phoneNumber, messageText, audioUrl, calle
         });
 
         const callId = response.data?.data?.call_control_id || 'UNKNOWN';
-        logger.info('Voicemail drop dispatched successfully', { callId, recipient: formattedPhone });
+        logger.info('Voicemail drop dispatched successfully', { callId, recipient: maskedPhone });
 
         return {
             status: 'SUCCESS',
